@@ -1,18 +1,18 @@
 #!/bin/sh
 # Build do site para o Cloudflare Pages.
-# Copia tudo para public/, exceto pastas internas, e remove arquivos
-# acima de 24 MiB (o Cloudflare Pages aceita no mÃ¡ximo 25 MiB por arquivo).
+# Copia apenas os arquivos públicos do portfólio para public/ e remove
+# symlinks e arquivos acima de 24 MiB (limite de 25 MiB do Pages).
 set -e
 
 rm -rf public
 mkdir -p public
 
-find . -mindepth 1 -maxdepth 1 \
-  ! -name '.git' ! -name '.github' ! -name '.history' \
-  ! -name 'pre-assets' ! -name 'public' ! -name 'build.sh' \
-  ! -name '.gitlab-ci.yml' ! -name 'temp.html' \
-  -exec cp -r {} public/ \;
+cp index.html public/
+cp *.html public/ 2>/dev/null || true
+rm -f public/temp.html
+cp -r assets certificados projetos public/ 2>/dev/null || true
 
+find public -type l -delete
 find public -type f -size +24M -print -delete
 
-echo "Build concluÃ­do: $(find public -type f | wc -l) arquivos em public/"
+echo "Build concluido: $(find public -type f | wc -l) arquivos em public/"
